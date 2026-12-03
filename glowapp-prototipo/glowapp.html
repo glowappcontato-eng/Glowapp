@@ -1,0 +1,995 @@
+<title>GlowApp</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: SaaS shell — light sidebar + top bar + card content; login is a split screen with a magenta brand panel. */
+:root{
+  --brand:#FF0A85;          /* cor do logo */
+  --primary:#E5007D;        /* botões: o rosa da marca, um tom acima para o texto branco ler bem */
+  --primary-hover:#FF0A85;
+  --on-primary:#FFFFFF;
+  --primary-ink:#D1006F;    /* links e texto em destaque */
+  --blush:#FFF1F7;          /* fundos suaves rosados */
+  --blush-2:#FFE3F0;
+  --bg:#FFF8FB;             /* fundo geral: branco com leve rosa */
+  --surface:#FFFFFF;
+  --surface-2:#FFF3F8;
+  --line:#F8E3ED;
+  --line-strong:#F0CFDF;
+  --ink:#3A2233;            /* texto principal, ameixa */
+  --muted:#85707C;
+  --faint:#B49FAB;
+  --gold:#C9A45C;
+  --ok-bg:#E8F7EE; --ok-ink:#17703F;
+  --warn-bg:#FFF4DE; --warn-ink:#8A5A00;
+  --info-bg:#EEF0FF; --info-ink:#3F46B8;
+  --done-bg:#F1ECEF; --done-ink:#6B5A64;
+  --c1-bg:#FFE4F1; --c1-bd:#FF5FAA; --c1-ink:#8C0048;  /* Facial */
+  --c2-bg:#EFE8FF; --c2-bd:#9B7BF0; --c2-ink:#4B2DA8;  /* Corporal */
+  --c3-bg:#FFF0DC; --c3-bd:#E7A13C; --c3-ink:#7A4A00;  /* Depilação */
+  --c4-bg:#DEF5F1; --c4-bd:#38B2A0; --c4-ink:#0F5F55;  /* Sobrancelhas & cílios */
+  --shadow-sm:0 1px 2px rgba(74,20,52,.06);
+  --shadow-md:0 8px 24px -8px rgba(74,20,52,.16);
+  --shadow-lg:0 24px 60px -20px rgba(74,20,52,.35);
+  --font-ui:"Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display:"Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --r-sm:8px; --r-md:12px; --r-lg:18px;
+}
+/* Tema único claro, por escolha da marca: sem modo escuro. */
+:root{color-scheme:light}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--primary-ink)}
+h1,h2,h3{text-wrap:balance;margin:0}
+:focus-visible{outline:2.5px solid var(--primary-ink);outline-offset:2px;border-radius:6px}
+.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Botões e campos ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-md);border:1px solid transparent;font-weight:700;font-size:14.5px;transition:background .2s,border-color .2s,transform .15s,box-shadow .2s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--primary);color:var(--on-primary);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--primary) 70%,transparent)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-ghost{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--primary-ink);color:var(--primary-ink)}
+.btn-soft{background:var(--blush);color:var(--primary-ink)}
+.btn-soft:hover{background:var(--blush-2)}
+.btn-danger-soft{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+.btn-sm{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:10px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.icon-btn:hover{color:var(--primary-ink);border-color:var(--line-strong)}
+
+.field{display:grid;gap:6px}
+.field label,.label{font-size:13.5px;font-weight:600;color:var(--ink)}
+.field .hint{font-size:12.5px;color:var(--muted)}
+.req{color:var(--primary-ink)}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap .ico{position:absolute;left:14px;color:var(--faint);pointer-events:none}
+.input,select.input,textarea.input{width:100%;min-height:46px;padding:10px 14px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);transition:border-color .2s,box-shadow .2s}
+.input-wrap .input{padding-left:42px}
+textarea.input{min-height:84px;resize:vertical}
+.input::placeholder{color:var(--faint)}
+.input:focus{outline:none;border-color:var(--primary-ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 16%,transparent)}
+.input.is-valid{border-color:var(--ok-ink)}
+.pw-toggle{position:absolute;right:6px;width:36px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:8px}
+.pw-toggle .ico{position:static}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+.err{font-size:12.5px;color:#C0264B}
+
+/* ---------- Logo ---------- */
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo-mark{width:36px;height:36px;border-radius:10px;flex:none}
+.logo-word{font-weight:800;font-size:21px;letter-spacing:-.02em}
+.logo-word span{color:var(--primary-ink)}
+
+/* ---------- Login / cadastro ---------- */
+.auth{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.auth-brand{position:relative;overflow:hidden;background:linear-gradient(160deg,#FFE6F2 0%,#FFF4F9 55%,#FDEBF5 100%);color:var(--ink);padding:44px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;border-right:1px solid var(--line)}
+.auth-brand::before{content:"";position:absolute;inset:-20% -30% auto auto;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(255,10,133,.16),rgba(255,10,133,0) 65%)}
+.auth-brand::after{content:"";position:absolute;left:-180px;bottom:-220px;width:520px;height:520px;border-radius:50%;border:70px solid rgba(255,10,133,.06)}
+.auth-brand > *{position:relative;z-index:1}
+.auth-pitch h1{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,4.6vw,64px);line-height:1.02;letter-spacing:-.01em;max-width:13ch}
+.auth-pitch h1 em{font-style:italic;color:var(--brand)}
+.auth-pitch p{margin:18px 0 0;font-size:16.5px;max-width:42ch;color:var(--muted)}
+.spark{position:absolute;color:var(--brand);opacity:.75}
+.spark svg{display:block;fill:currentColor}
+@media (prefers-reduced-motion:no-preference){
+  .spark{animation:twinkle 3.6s ease-in-out infinite}
+  .spark.s2{animation-delay:1.2s}.spark.s3{animation-delay:2.1s}
+  @keyframes twinkle{0%,100%{transform:scale(1) rotate(0);opacity:.9}50%{transform:scale(.7) rotate(20deg);opacity:.5}}
+  .float{animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+}
+.preview-stack{display:grid;gap:12px;max-width:380px}
+.preview-card{background:#fff;color:#3A2233;border-radius:16px;padding:16px 18px;border:1px solid #F8E3ED;box-shadow:0 20px 40px -22px rgba(229,0,125,.35)}
+.preview-card .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9A2A66}
+.preview-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #F3E4EC}
+.preview-row:first-of-type{border-top:0}
+.preview-row .t{font-weight:800;font-size:14px;width:46px}
+.preview-row .s{font-size:13.5px;line-height:1.3;min-width:0}
+.preview-row .s b{display:block;font-weight:700}
+.preview-row .s span{color:#7A6672}
+.preview-chip{margin-left:auto;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:#E8F7EE;color:#17703F;white-space:nowrap}
+.preview-chip.p{background:#FFF4DE;color:#8A5A00}
+.preview-wa{justify-self:end;display:flex;align-items:center;gap:10px;background:#fff;color:#3A2233;border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:13.5px;border:1px solid #F8E3ED;box-shadow:0 20px 40px -22px rgba(229,0,125,.35);max-width:300px}
+.preview-wa .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#25D366;color:#fff;flex:none}
+.auth-foot{font-size:13px;color:var(--muted)}
+
+.auth-form-side{display:flex;flex-direction:column;justify-content:center;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--surface)}
+.auth-form{width:100%;max-width:420px;margin:0 auto;display:grid;gap:20px}
+.auth-form .mobile-logo{display:none}
+.auth-form h2{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.auth-form h2 em{font-family:var(--font-display);font-style:italic;font-weight:400;font-size:1.15em;color:var(--primary-ink)}
+.auth-form .sub{margin:6px 0 0;color:var(--muted)}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.link{color:var(--primary-ink);font-weight:700;text-decoration:none;background:none;border:0;padding:0}
+.link:hover{text-decoration:underline}
+.divider{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:13px}
+.divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+.switch-line{text-align:center;color:var(--muted);font-size:14.5px}
+.trial-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);background:var(--blush);color:var(--ink);font-size:13.5px}
+.trial-note .ico{color:var(--primary-ink);margin-top:1px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ---------- Configuração inicial ---------- */
+.onb{min-height:100%;display:flex;flex-direction:column;align-items:center;padding-block:36px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:radial-gradient(1200px 400px at 50% -120px,var(--blush),transparent 70%),var(--bg)}
+.stepper{display:flex;align-items:center;gap:0;margin-bottom:28px}
+.step-dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line-strong);background:var(--surface);color:var(--faint);transition:all .25s}
+.step-dot.done{background:var(--primary);border-color:var(--primary);color:#fff}
+.step-dot.current{border-color:var(--primary-ink);color:var(--primary-ink);box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 14%,transparent)}
+.step-bar{width:64px;height:2px;background:var(--line-strong)}
+.step-bar.done{background:var(--primary)}
+.onb-card{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px;box-shadow:var(--shadow-md);display:grid;gap:20px}
+.onb-head{text-align:center;display:grid;justify-items:center;gap:10px}
+.onb-icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--blush);color:var(--primary-ink)}
+.onb-icon .ico{width:24px;height:24px}
+.onb-icon.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.onb-head h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.onb-head p{margin:0;color:var(--muted);max-width:38ch}
+.step-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary-ink)}
+.drop{display:flex;align-items:center;gap:14px;padding:14px;border:1.5px dashed var(--line-strong);border-radius:var(--r-md);background:var(--surface-2);cursor:pointer}
+.drop:hover{border-color:var(--primary-ink)}
+.drop .thumb{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:var(--blush);color:var(--primary-ink);flex:none;overflow:hidden}
+.drop .thumb img{width:100%;height:100%;object-fit:cover}
+.drop b{display:block;font-size:14px}
+.drop span{font-size:12.5px;color:var(--muted)}
+.hours{display:grid;gap:8px}
+.hour-row{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-md)}
+.hour-row .times{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;flex-wrap:wrap}
+.hour-row input[type=time]{min-height:38px;padding:4px 8px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface)}
+.hour-row.off .times{opacity:.5}
+.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer}
+.toggle input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line-strong);position:relative;transition:background .2s;margin:0;flex:none;cursor:pointer}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle input:checked{background:var(--primary)}
+.toggle input:checked::after{transform:translateX(16px)}
+.copy-field{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface-2)}
+.copy-field code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-ui);font-weight:600;font-size:14px}
+.onb-actions{display:flex;gap:10px}
+.onb-actions .btn{flex:1}
+
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;background:var(--surface);border-right:1px solid var(--line);padding:18px 14px 24px;display:flex;flex-direction:column;gap:6px}
+.side .logo{padding:2px 8px 16px}
+.nav-group{display:grid;gap:2px;padding-top:12px}
+.nav-title{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:0 12px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:600;font-size:14.5px;text-align:left;transition:background .15s,color .15s}
+.nav-item:hover{background:var(--surface-2);color:var(--ink)}
+.nav-item.active{background:var(--blush);color:var(--primary-ink)}
+.nav-item .chev{margin-left:auto;width:16px;height:16px;transition:transform .2s}
+.nav-item[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.nav-sub{display:grid;gap:2px;padding:2px 0 4px 30px;position:relative}
+.nav-sub::before{content:"";position:absolute;left:21px;top:4px;bottom:8px;width:1.5px;background:var(--line)}
+.nav-sub .nav-item{min-height:38px;font-size:14px;font-weight:500}
+.nav-sub .nav-item.active{background:transparent;color:var(--primary-ink);font-weight:700}
+.nav-sub .nav-item .plus{margin-left:auto;width:16px;height:16px;color:var(--faint)}
+.side-foot{margin-top:auto;padding:14px 12px 0;border-top:1px solid var(--line)}
+.studio{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.studio .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--blush-2);color:var(--primary-ink);font-weight:800;font-size:13px;flex:none}
+.studio b{display:block;line-height:1.2}
+.studio span{color:var(--muted);font-size:12.5px}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:12px;min-height:66px;padding-block:10px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .menu-btn{display:none}
+.search{flex:1;max-width:380px;margin-left:auto}
+.search .input{min-height:40px;background:var(--surface-2);border-color:transparent}
+.bell{position:relative}
+.bell .badge{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--brand);border:2px solid var(--surface)}
+.user-btn{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:4px 6px;border-radius:10px;font-weight:700}
+.user-btn:hover{background:var(--surface-2)}
+.user-btn .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),#B44BFF);color:#fff;font-size:13px}
+.content{padding-block:28px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));width:100%;max-width:1240px;margin:0 auto;display:grid;gap:22px;align-content:start}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-head h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.page-head h1 em{font-family:var(--font-display);font-style:italic;font-weight:400;font-size:1.12em;color:var(--primary-ink)}
+.page-head p{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:center;gap:12px;padding:18px 20px}
+.card-head h2{font-size:16.5px;font-weight:700}
+.card-head .chip-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--blush);color:var(--primary-ink);flex:none}
+.card-head .right{margin-left:auto}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{padding:18px 20px;display:grid;gap:8px}
+.kpi .k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.kpi .k .ico{width:16px;height:16px;color:var(--primary-ink)}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.kpi .d{font-size:12.5px;color:var(--muted)}
+.kpi .d b{color:var(--ok-ink)}
+.kpi.hero{background:linear-gradient(140deg,#FFE3F0,#FFF4F9);border-color:var(--line-strong)}
+.kpi.hero .v{color:var(--primary-ink)}
+
+/* checklist */
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+.progress{display:flex;align-items:center;gap:14px;padding:0 20px 16px}
+.bar{flex:1;height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--brand),#B44BFF)}
+.pct{font-weight:800;font-size:15px;color:var(--primary-ink)}
+.checklist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.checklist li{border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist button{width:100%;display:flex;align-items:center;gap:12px;padding:13px 20px;border:0;background:transparent;text-align:left;font-weight:600;font-size:14.5px}
+.checklist button:hover{background:var(--surface-2)}
+.checklist .cbox{width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;flex:none}
+.checklist .done .cbox{background:var(--ok-ink);border-color:var(--ok-ink);color:#fff}
+.checklist .done .cbox .ico{width:13px;height:13px;stroke-width:3}
+.checklist .done span.txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+.checklist .go{margin-left:auto;color:var(--faint);width:16px;height:16px}
+
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 20px 20px}
+.quick button{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);font-weight:700;font-size:14px;text-align:left;transition:border-color .2s,transform .2s,box-shadow .2s}
+.quick button:hover{border-color:var(--primary-ink);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.quick .qi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--blush);color:var(--primary-ink);flex:none}
+.quick .ico.go{margin-left:auto;width:16px;height:16px;color:var(--faint)}
+
+.next-list{list-style:none;margin:0;padding:0 8px 10px}
+.next-item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 12px;border-radius:12px}
+.next-item:hover{background:var(--surface-2)}
+.next-item .time{font-weight:800;font-size:14.5px}
+.next-item .time small{display:block;font-weight:600;font-size:11.5px;color:var(--faint)}
+.next-item .who{min-width:0}
+.next-item .who b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-item .who span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.info{background:var(--info-bg);color:var(--info-ink)}
+.pill.done{background:var(--done-bg);color:var(--done-ink)}
+.empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:36px 20px;color:var(--muted)}
+.empty .ico{width:28px;height:28px;color:var(--faint)}
+
+.day-ribbon{padding:18px 20px;display:grid;gap:12px}
+.ribbon{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--surface-2)}
+.ribbon i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- Agenda ---------- */
+.agenda-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);gap:2px}
+.seg button{min-height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:13.5px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--primary-ink);box-shadow:var(--shadow-sm)}
+.seg button[disabled]{cursor:not-allowed;opacity:.6}
+.agenda-toolbar .grow{flex:1}
+.month-row{display:flex;align-items:center;gap:10px;padding:14px 20px 4px;flex-wrap:wrap}
+.month-row h3{font-size:16px;font-weight:800;text-transform:capitalize;display:flex;align-items:center;gap:8px}
+.month-row .nav{margin-left:auto;display:flex;gap:6px}
+.days{display:flex;gap:4px;overflow-x:auto;padding:8px 20px 14px;scrollbar-width:thin}
+.day{flex:none;width:48px;display:grid;justify-items:center;gap:2px;padding:8px 0;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted)}
+.day small{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.day b{font-size:16px;color:var(--ink)}
+.day:hover{background:var(--surface-2)}
+.day.today b{color:var(--primary-ink)}
+.day.sel{background:var(--primary);color:rgba(255,255,255,.85)}
+.day.sel b{color:#fff}
+.day .has{width:5px;height:5px;border-radius:50%;background:var(--brand)}
+.day.sel .has{background:#fff}
+.day .has.none{visibility:hidden}
+
+.cal-scroll{overflow-x:auto;border-top:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:64px repeat(var(--cols),minmax(220px,1fr));min-width:calc(64px + var(--cols) * 220px)}
+.cal-head{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--line);padding:12px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.cal-head .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none}
+.cal-head small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.cal-corner{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.times-col{position:relative}
+.times-col span{position:absolute;right:10px;transform:translateY(-50%);font-size:11.5px;font-weight:600;color:var(--faint)}
+.col{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--half)),repeating-linear-gradient(to bottom,transparent 0 var(--half),color-mix(in srgb,var(--line) 50%,transparent) var(--half) calc(var(--half) + 1px),transparent calc(var(--half) + 1px) var(--hour))}
+.col.drop-target:hover{background-color:color-mix(in srgb,var(--blush) 40%,transparent)}
+.appt{position:absolute;left:6px;right:6px;border-radius:10px;padding:7px 10px;border-left:4px solid var(--bd);background:var(--bg-c);color:var(--ink-c);overflow:hidden;display:grid;align-content:start;gap:1px;font-size:12.5px;line-height:1.3;cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:left;border-top:0;border-right:0;border-bottom:0}
+.appt:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);z-index:2}
+.appt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appt .svc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.appt .meta{display:flex;align-items:center;gap:6px;font-weight:700;opacity:.85}
+.appt .st{margin-left:auto;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+.c1{--bg-c:var(--c1-bg);--bd:var(--c1-bd);--ink-c:var(--c1-ink)}
+.c2{--bg-c:var(--c2-bg);--bd:var(--c2-bd);--ink-c:var(--c2-ink)}
+.c3{--bg-c:var(--c3-bg);--bd:var(--c3-bd);--ink-c:var(--c3-ink)}
+.c4{--bg-c:var(--c4-bg);--bd:var(--c4-bd);--ink-c:var(--c4-ink)}
+.block{position:absolute;left:6px;right:6px;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--muted);background:repeating-linear-gradient(135deg,var(--surface-2) 0 8px,transparent 8px 16px);border:1px dashed var(--line-strong);display:flex;align-items:center;gap:6px}
+.now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--brand);z-index:4;pointer-events:none}
+.now::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+
+/* ---------- Tabela Ver todos ---------- */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.chipf{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-weight:600;font-size:13.5px;color:var(--muted)}
+.chipf[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.filters .input-wrap{margin-left:auto;min-width:0;flex:0 1 280px}
+.filters .input{min-height:38px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;text-align:left;padding:12px 20px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px 20px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td .who b{display:block}
+td .who span{font-size:12.5px;color:var(--muted)}
+.svc-cell{display:flex;align-items:center;gap:8px}
+.t-right{text-align:right}
+
+/* ---------- Placeholder ---------- */
+.soon{display:grid;justify-items:center;text-align:center;gap:12px;padding:64px 24px}
+.soon .bubble{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:var(--blush);color:var(--primary-ink);transform:rotate(-6deg)}
+.soon .bubble .ico{width:30px;height:30px}
+.soon h2{font-size:22px;font-weight:800}
+.soon p{margin:0;color:var(--muted);max-width:46ch}
+
+/* ---------- Gaveta ---------- */
+.scrim{position:fixed;inset:0;background:rgba(32,8,24,.38);backdrop-filter:blur(2px);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);z-index:50;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer.show{transform:none}
+.drawer-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.drawer-head h2{font-size:18px;font-weight:800}
+.drawer-head .icon-btn{margin-left:auto}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 22px;display:grid;gap:18px;align-content:start}
+.drawer-sec{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;padding-top:6px}
+.drawer-sec .chip-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--blush);color:var(--primary-ink)}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.slot{min-height:36px;min-width:64px;padding:0 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);font-weight:700;font-size:13px}
+.slot:hover{border-color:var(--primary-ink);color:var(--primary-ink)}
+.slot[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.addons{display:grid;gap:8px}
+.addon{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer;font-size:14px}
+.addon:has(input:checked){border-color:var(--primary-ink);background:var(--blush)}
+.addon input{width:18px;height:18px;accent-color:var(--primary)}
+.addon .price{margin-left:auto;font-weight:700;color:var(--muted);font-size:13px}
+.total{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:var(--r-md);background:var(--surface-2)}
+.total span{color:var(--muted);font-size:13.5px}
+.total b{font-size:22px;font-weight:800}
+.drawer-foot{display:flex;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+.drawer-foot .btn-primary{flex:1}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:60;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--surface);font-weight:600;font-size:14px;box-shadow:var(--shadow-lg);transition:all .25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .ico{color:var(--brand)}
+
+.theme-fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30}
+
+/* ---------- Responsivo ---------- */
+@media (max-width:1100px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:900px){
+  .auth{grid-template-columns:minmax(0,1fr)}
+  .auth-brand{display:none}
+  .auth-form .mobile-logo{display:flex;justify-content:center;margin-bottom:6px}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:280px;z-index:45;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-lg);padding-top:calc(18px + env(safe-area-inset-top,0px));padding-left:calc(14px + env(safe-area-inset-left,0px))}
+  .side.open{transform:none}
+  .topbar .menu-btn{display:inline-grid}
+  .topbar .user-btn .name{display:none}
+}
+@media (max-width:640px){
+  .topbar,.content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .search{display:none}
+  .topbar .spacer{flex:1}
+  .quick{grid-template-columns:minmax(0,1fr)}
+  .kpi .v{font-size:23px}
+  .onb-card{padding:22px 18px}
+  .step-bar{width:34px}
+  .grid-2{grid-template-columns:minmax(0,1fr)}
+  .hour-row{grid-template-columns:minmax(0,1fr)}
+  .page-head h1{font-size:24px}
+  .agenda-toolbar .grow{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="root"></div>
+<div class="scrim" id="scrim" data-action="close-drawer"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+/* ================= Ícones (traço estilo Lucide) ================= */
+const P = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',
+  calCheck:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18M9 15.5l2 2 4-4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  sparkles:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  plusCircle:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+  wallet:'<rect x="2.5" y="5.5" width="19" height="14" rx="2"/><path d="M2.5 10h19M16.5 15h1"/>',
+  chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+  logs:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  chevDown:'<path d="m6 9 6 6 6-6"/>', chevRight:'<path d="m9 6 6 6-6 6"/>', chevLeft:'<path d="m15 6-6 6 6 6"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.4 3.4M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  store:'<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/>',
+  chat:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
+  flag:'<path d="M4 22V4M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  money:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  ban:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  rocket:'<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  google:'<path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4" stroke="none"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853" stroke="none"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05" stroke="none"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z" fill="#EA4335" stroke="none"/>'
+};
+const I = (n, cls='') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const SPARK = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.4 3.6 9.1 12 12-8.4 2.9-11.1 5.6-12 12-.9-6.4-3.6-9.1-12-12C8.4 9.1 11.1 6.4 12 0z"/></svg>`;
+/* Marca: recriação vetorial do ícone (G + brilho). Trocar pelo arquivo oficial no projeto final. */
+const MARK = (bg='var(--brand)', fg='#fff') => `<svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="${bg}"/><path d="M30.6 17.4A11.5 11.5 0 1 0 34 26H24.5" fill="none" stroke="${fg}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path fill="${fg}" d="M37.5 6.5c.5 3.4 1.9 4.8 5 5.4-3.1.6-4.5 2-5 5.4-.5-3.4-1.9-4.8-5-5.4 3.1-.6 4.5-2 5-5.4z"/></svg>`;
+const LOGO = (variant) => variant==='white'
+  ? `<span class="logo">${MARK('#fff','var(--brand)')}<span class="logo-word">Glow<span>App</span></span></span>`
+  : `<span class="logo">${MARK()}<span class="logo-word">Glow<span>App</span></span></span>`;
+
+/* ================= Dados de exemplo ================= */
+const CATS = {
+  'Facial':{c:'c1',color:'var(--c1-bd)'},
+  'Corporal':{c:'c2',color:'var(--c2-bd)'},
+  'Depilação':{c:'c3',color:'var(--c3-bd)'},
+  'Sobrancelhas & cílios':{c:'c4',color:'var(--c4-bd)'}
+};
+const SVCS = [
+  {id:'limpeza',nome:'Limpeza de pele profunda',cat:'Facial',dur:60,preco:180},
+  {id:'peeling',nome:'Peeling de diamante',cat:'Facial',dur:45,preco:150},
+  {id:'micro',nome:'Microagulhamento',cat:'Facial',dur:60,preco:320},
+  {id:'drenagem',nome:'Drenagem linfática',cat:'Corporal',dur:60,preco:150},
+  {id:'modeladora',nome:'Massagem modeladora',cat:'Corporal',dur:90,preco:170},
+  {id:'cera',nome:'Depilação a cera · pernas',cat:'Depilação',dur:40,preco:90},
+  {id:'sobrancelha',nome:'Design de sobrancelhas com henna',cat:'Sobrancelhas & cílios',dur:30,preco:70},
+  {id:'lash',nome:'Lash lifting',cat:'Sobrancelhas & cílios',dur:45,preco:140}
+];
+const ADDS = [
+  {id:'led',nome:'Máscara de LED',dur:15,preco:40},
+  {id:'af',nome:'Alta frequência',dur:10,preco:25},
+  {id:'labial',nome:'Hidratação labial',dur:5,preco:20}
+];
+const PROS = [
+  {id:'juliana',nome:'Juliana Lima',cargo:'Esteticista',cor:'linear-gradient(135deg,#FF0A85,#B44BFF)',ini:'JL'},
+  {id:'camila',nome:'Camila Duarte',cargo:'Designer de sobrancelhas',cor:'linear-gradient(135deg,#38B2A0,#3F7BE0)',ini:'CD'}
+];
+const STATUS = {confirmado:['ok','Confirmado'],pendente:['warn','Pendente'],atendimento:['info','Em atendimento'],concluido:['done','Concluído']};
+let seq = 100;
+const APPTS = [
+  {id:1,d:0,pro:'juliana',ini:'08:30',svc:'limpeza',adds:['led'],cli:'Mariana Alves',tel:'(11) 98712-4410',st:'concluido'},
+  {id:2,d:0,pro:'juliana',ini:'10:00',svc:'drenagem',adds:[],cli:'Patrícia Souza',tel:'(11) 99654-2201',st:'confirmado'},
+  {id:3,d:0,pro:'juliana',ini:'13:30',svc:'sobrancelha',adds:[],cli:'Beatriz Rocha',tel:'(11) 97441-0098',st:'pendente'},
+  {id:4,d:0,pro:'juliana',ini:'15:00',svc:'peeling',adds:['led','af'],cli:'Carolina Mendes',tel:'(11) 98820-3317',st:'confirmado'},
+  {id:5,d:0,pro:'camila',ini:'09:00',svc:'cera',adds:[],cli:'Fernanda Lima',tel:'(11) 99102-7785',st:'concluido'},
+  {id:6,d:0,pro:'camila',ini:'11:00',svc:'modeladora',adds:[],cli:'Larissa Pinto',tel:'(11) 98003-5521',st:'confirmado'},
+  {id:7,d:0,pro:'camila',ini:'14:00',svc:'micro',adds:[],cli:'Renata Dias',tel:'(11) 97718-6640',st:'pendente'},
+  {id:8,d:0,pro:'camila',ini:'16:30',svc:'lash',adds:[],cli:'Aline Ferreira',tel:'(11) 99230-1184',st:'confirmado'},
+  {id:9,d:1,pro:'juliana',ini:'09:00',svc:'micro',adds:[],cli:'Gabriela Nunes',tel:'(11) 98450-2290',st:'confirmado'},
+  {id:10,d:1,pro:'camila',ini:'10:30',svc:'sobrancelha',adds:[],cli:'Isabela Castro',tel:'(11) 99871-3306',st:'pendente'},
+  {id:11,d:2,pro:'juliana',ini:'14:00',svc:'limpeza',adds:['af'],cli:'Vanessa Ribeiro',tel:'(11) 97335-8812',st:'confirmado'},
+  {id:12,d:-1,pro:'camila',ini:'15:00',svc:'drenagem',adds:[],cli:'Tatiane Moraes',tel:'(11) 98114-6672',st:'concluido'}
+];
+const BLOCKS = [{d:0,pro:'juliana',ini:'12:00',fim:'13:00',motivo:'Almoço'},{d:0,pro:'camila',ini:'12:30',fim:'13:30',motivo:'Almoço'}];
+
+const svcOf = id => SVCS.find(s=>s.id===id);
+const toMin = t => {const [h,m]=t.split(':').map(Number);return h*60+m};
+const toHM = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const durOf = a => svcOf(a.svc).dur + a.adds.reduce((s,id)=>s+ADDS.find(x=>x.id===id).dur,0);
+const priceOf = a => svcOf(a.svc).preco + a.adds.reduce((s,id)=>s+ADDS.find(x=>x.id===id).preco,0);
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const dayDate = off => {const d=new Date(TODAY);d.setDate(d.getDate()+off);return d};
+const diffDays = d => Math.round((d - TODAY)/86400000);
+
+/* ================= Estado ================= */
+const S = {
+  view:'login', page:'inicio',
+  open:{agendamentos:true,servicos:false,relatorios:false},
+  step:2, pw:false, side:false,
+  selDay:0, monthOff:0, filter:'todos', q:'',
+  logo:null, studio:'Studio Juliana Lima',
+  draft:null
+};
+const NAV = [
+  {group:null,items:[
+    {id:'inicio',label:'Início',icon:'home'},
+    {id:'agenda',label:'Agenda',icon:'calendar'},
+    {id:'agendamentos',label:'Agendamentos',icon:'calCheck',sub:[
+      {id:'novo',label:'Novo agendamento',plus:true},
+      {id:'todos',label:'Ver todos'}]}
+  ]},
+  {group:'Cadastros',items:[
+    {id:'clientes',label:'Clientes',icon:'users'},
+    {id:'servicos',label:'Serviços',icon:'sparkles',sub:[
+      {id:'servicos-lista',label:'Serviços'},
+      {id:'categorias',label:'Categorias'},
+      {id:'adicionais',label:'Adicionais'}]},
+    {id:'profissionais',label:'Profissionais',icon:'user'}
+  ]},
+  {group:'Gestão',items:[
+    {id:'financeiro',label:'Financeiro',icon:'wallet'},
+    {id:'relatorios',label:'Relatórios',icon:'chart',sub:[
+      {id:'rel-operacional',label:'Operacional'},
+      {id:'rel-financeiro',label:'Financeiro'}]},
+    {id:'logs',label:'Logs',icon:'logs'},
+    {id:'configuracoes',label:'Configurações',icon:'settings'}
+  ]}
+];
+const TITLES = {
+  clientes:['Clientes','users','Lista de clientes com histórico de atendimentos, aniversários e observações.'],
+  'servicos-lista':['Serviços','sparkles','Cadastre procedimentos com duração, preço e categoria.'],
+  categorias:['Categorias','tag','Organize os serviços em Facial, Corporal, Depilação e outras.'],
+  adicionais:['Adicionais','plusCircle','Extras que somam tempo e valor ao atendimento, como máscara de LED.'],
+  profissionais:['Profissionais','user','Equipe, horários de cada profissional e serviços que cada uma realiza.'],
+  financeiro:['Financeiro','wallet','Entradas, recebimentos por forma de pagamento e valores em aberto.'],
+  'rel-operacional':['Relatório operacional','chart','Ocupação da agenda, faltas, cancelamentos e serviços mais procurados.'],
+  'rel-financeiro':['Relatório financeiro','trend','Faturamento por período, por profissional e por serviço.'],
+  logs:['Logs','logs','Histórico de alterações feitas na conta.'],
+  configuracoes:['Configurações','settings','Dados do estúdio, horário de funcionamento, página de agendamento e WhatsApp.']
+};
+
+/* ================= Telas: autenticação ================= */
+function brandPanel(){
+  return `<section class="auth-brand" aria-label="GlowApp">
+    ${LOGO()}
+    <span class="spark s1" style="top:16%;right:14%">${SPARK(34)}</span>
+    <span class="spark s2" style="top:40%;right:8%">${SPARK(16)}</span>
+    <span class="spark s3" style="bottom:22%;left:46%">${SPARK(22)}</span>
+    <div class="auth-pitch">
+      <h1>Sua agenda <em>brilhando</em>, suas clientes voltando.</h1>
+      <p>Agendamentos online, lembretes e controle do estúdio em um só lugar, feito para quem trabalha com estética.</p>
+    </div>
+    <div class="preview-stack float">
+      <div class="preview-card">
+        <div class="k">Hoje no estúdio</div>
+        <div class="preview-row"><span class="t">10:00</span><span class="s"><b>Patrícia Souza</b><span>Drenagem linfática</span></span><span class="preview-chip">Confirmado</span></div>
+        <div class="preview-row"><span class="t">13:30</span><span class="s"><b>Beatriz Rocha</b><span>Sobrancelhas com henna</span></span><span class="preview-chip p">Pendente</span></div>
+        <div class="preview-row"><span class="t">15:00</span><span class="s"><b>Carolina Mendes</b><span>Peeling + máscara de LED</span></span><span class="preview-chip">Confirmado</span></div>
+      </div>
+      <div class="preview-wa"><span class="dot">${I('chat')}</span><span>Lembrete enviado para Carolina: <b>amanhã, 15h</b></span></div>
+    </div>
+    <div class="auth-foot">© 2026 GlowApp</div>
+  </section>`;
+}
+function loginView(){
+  return `<main class="auth">${brandPanel()}
+  <section class="auth-form-side">
+    <form class="auth-form" id="login-form" novalidate>
+      <div class="mobile-logo">${LOGO()}</div>
+      <div><h2>Que bom te ver <em>de novo</em></h2><p class="sub">Entre para ver a agenda de hoje.</p></div>
+      <div class="field"><label for="l-email">E-mail</label>
+        <div class="input-wrap">${I('mail')}<input class="input" id="l-email" type="email" autocomplete="email" placeholder="voce@seuestudio.com" value="juliana@studiojulianalima.com.br" required></div></div>
+      <div class="field"><label for="l-pw">Senha</label>
+        <div class="input-wrap">${I('lock')}<input class="input" id="l-pw" type="${S.pw?'text':'password'}" autocomplete="current-password" placeholder="Sua senha" value="exemplo123" required>
+        <button type="button" class="pw-toggle" data-action="toggle-pw" aria-label="${S.pw?'Ocultar senha':'Mostrar senha'}">${I(S.pw?'eyeOff':'eye')}</button></div></div>
+      <div class="row-between"><label class="check"><input type="checkbox" id="l-remember" checked> Manter conectada</label><button type="button" class="link" data-action="toast" data-msg="Enviamos um link de redefinição para o seu e-mail.">Esqueci minha senha</button></div>
+      <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+      <div class="divider">ou</div>
+      <button class="btn btn-ghost btn-block" type="button" data-action="go-app">${I('google')} Entrar com Google</button>
+      <p class="switch-line">Ainda não usa o GlowApp? <button type="button" class="link" data-action="view" data-v="cadastro">Teste grátis por 14 dias</button></p>
+    </form>
+  </section></main>`;
+}
+function signupView(){
+  return `<main class="auth">${brandPanel()}
+  <section class="auth-form-side">
+    <form class="auth-form" id="signup-form" novalidate>
+      <div class="mobile-logo">${LOGO()}</div>
+      <div><h2>Crie sua conta <em>grátis</em></h2><p class="sub">Em poucos minutos sua página de agendamento está no ar.</p></div>
+      <div class="field"><label for="s-nome">Seu nome <span class="req">*</span></label>
+        <div class="input-wrap">${I('user')}<input class="input" id="s-nome" autocomplete="name" placeholder="Como você quer ser chamada" required></div></div>
+      <div class="grid-2">
+        <div class="field"><label for="s-email">E-mail <span class="req">*</span></label>
+          <div class="input-wrap">${I('mail')}<input class="input" id="s-email" type="email" autocomplete="email" placeholder="voce@email.com" required></div></div>
+        <div class="field"><label for="s-tel">WhatsApp <span class="req">*</span></label>
+          <div class="input-wrap">${I('chat')}<input class="input" id="s-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" required></div></div>
+      </div>
+      <div class="field"><label for="s-pw">Senha <span class="req">*</span></label>
+        <div class="input-wrap">${I('lock')}<input class="input" id="s-pw" type="${S.pw?'text':'password'}" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8">
+        <button type="button" class="pw-toggle" data-action="toggle-pw" aria-label="${S.pw?'Ocultar senha':'Mostrar senha'}">${I(S.pw?'eyeOff':'eye')}</button></div>
+        <span class="err" id="s-err" hidden></span></div>
+      <div class="trial-note">${I('sparkles')}<span>14 dias com todos os recursos. Sem cartão de crédito.</span></div>
+      <button class="btn btn-primary btn-block" type="submit">Criar minha conta</button>
+      <p class="switch-line">Já tem conta? <button type="button" class="link" data-action="view" data-v="login">Entrar</button></p>
+    </form>
+  </section></main>`;
+}
+
+/* ================= Configuração inicial ================= */
+function onboardingView(){
+  const icons=['user','store','clock','flag'];
+  const dots = icons.map((ic,i)=>{
+    const n=i+1, cls = n<S.step?'done':(n===S.step?'current':'');
+    return (i?`<span class="step-bar ${n<=S.step?'done':''}"></span>`:'')+`<span class="step-dot ${cls}" aria-label="Etapa ${n}${n<S.step?' concluída':''}">${I(n<S.step?'check':ic)}</span>`;
+  }).join('');
+  let body='';
+  if(S.step===2){
+    body=`<div class="onb-head"><span class="step-label">Etapa 2 de 4</span><span class="onb-icon">${I('store')}</span>
+      <h1>Sobre o seu estúdio</h1><p>Essas informações aparecem na página onde suas clientes agendam.</p></div>
+      <div class="field"><label for="o-nome">Nome do estúdio <span class="req">*</span></label><input class="input" id="o-nome" value="${esc(S.studio)}" placeholder="Ex.: Studio Bella Pele" required></div>
+      <div class="field"><label for="o-ramo">Especialidade principal <span class="req">*</span></label>
+        <select class="input" id="o-ramo"><option>Estética facial e corporal</option><option>Depilação</option><option>Sobrancelhas e cílios</option><option>Massoterapia</option><option>Harmonização e procedimentos avançados</option><option>Espaço com várias especialidades</option></select></div>
+      <div class="field"><span class="label">Logo do estúdio <span class="hint">(opcional)</span></span>
+        <label class="drop" for="o-logo"><span class="thumb">${S.logo?`<img src="${S.logo}" alt="">`:I('upload')}</span><span><b>${S.logo?'Logo carregado':'Enviar imagem'}</b><span>PNG ou JPG de até 8 MB</span></span></label>
+        <input class="sr" id="o-logo" type="file" accept="image/png,image/jpeg"></div>
+      <div class="field" style="max-width:220px"><label for="o-cep">CEP <span class="hint">(opcional)</span></label><input class="input" id="o-cep" inputmode="numeric" placeholder="00000-000"></div>
+      <button class="btn btn-primary btn-block" data-action="step" data-n="3">Continuar ${I('chevRight')}</button>`;
+  } else if(S.step===3){
+    const dias=[['Segunda',1,'09:00','19:00'],['Terça',1,'09:00','19:00'],['Quarta',1,'09:00','19:00'],['Quinta',1,'09:00','20:00'],['Sexta',1,'09:00','20:00'],['Sábado',1,'08:00','14:00'],['Domingo',0,'09:00','13:00']];
+    body=`<div class="onb-head"><span class="step-label">Etapa 3 de 4</span><span class="onb-icon">${I('clock')}</span>
+      <h1>Quando você atende?</h1><p>Suas clientes só conseguem marcar dentro desses horários. Dá para ajustar depois.</p></div>
+      <div class="hours">${dias.map((d,i)=>`<div class="hour-row ${d[1]?'':'off'}"><label class="toggle"><input type="checkbox" id="h-${i}" data-action="day-toggle" ${d[1]?'checked':''}> ${d[0]}</label>
+        <span class="times"><input type="time" aria-label="${d[0]} início" value="${d[2]}"> até <input type="time" aria-label="${d[0]} fim" value="${d[3]}"></span></div>`).join('')}</div>
+      <div class="onb-actions"><button class="btn btn-ghost" data-action="step" data-n="2">Voltar</button><button class="btn btn-primary" data-action="step" data-n="4">Continuar ${I('chevRight')}</button></div>`;
+  } else {
+    const slug = (S.studio||'meu-estudio').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    body=`<div class="onb-head"><span class="onb-icon ok">${I('check')}</span>
+      <h1>Tudo pronto!</h1><p>Sua página de agendamento já está no ar. Coloque o link na bio do Instagram.</p></div>
+      <div class="field"><span class="label">Seu link de agendamento</span>
+        <div class="copy-field"><code id="slug">glowapp.com.br/${slug}</code><button class="btn btn-soft btn-sm" data-action="copy" data-target="slug">${I('copy')} Copiar</button></div></div>
+      <button class="btn btn-primary btn-block" data-action="go-app">Ir para o painel ${I('chevRight')}</button>`;
+  }
+  return `<main class="onb">
+    <div style="margin-bottom:22px">${LOGO()}</div>
+    <div class="stepper" role="list">${dots}</div>
+    <section class="onb-card">${body}</section>
+  </main>`;
+}
+
+/* ================= App ================= */
+function sidebar(){
+  const isActive = id => S.page===id;
+  const groups = NAV.map(g=>`<div class="nav-group">${g.group?`<div class="nav-title">${g.group}</div>`:''}
+    ${g.items.map(it=>{
+      if(!it.sub) return `<button class="nav-item ${isActive(it.id)?'active':''}" data-action="page" data-p="${it.id}" ${isActive(it.id)?'aria-current="page"':''}>${I(it.icon)}${it.label}</button>`;
+      const open = S.open[it.id];
+      const childActive = it.sub.some(s=>isActive(s.id));
+      return `<button class="nav-item ${childActive&&!open?'active':''}" data-action="toggle-group" data-g="${it.id}" aria-expanded="${open}">${I(it.icon)}${it.label}${I('chevDown','chev')}</button>
+        ${open?`<div class="nav-sub">${it.sub.map(s=>`<button class="nav-item ${isActive(s.id)?'active':''}" data-action="${s.id==='novo'?'new-appt':'page'}" data-p="${s.id}">${s.label}${s.plus?I('plus','plus'):''}</button>`).join('')}</div>`:''}`;
+    }).join('')}</div>`).join('');
+  return `<nav class="side ${S.side?'open':''}" id="side" aria-label="Menu principal">
+    ${LOGO()}
+    ${groups}
+    <div class="side-foot"><div class="studio"><span class="av">JL</span><span><b>${esc(S.studio)}</b><span>Teste grátis · 14 dias</span></span></div></div>
+  </nav>`;
+}
+function topbar(){
+  return `<header class="topbar">
+    <button class="icon-btn menu-btn" data-action="toggle-side" aria-label="Abrir menu">${I('menu')}</button>
+    <span class="spacer"></span>
+    <div class="search input-wrap">${I('search')}<input class="input" id="q-global" type="search" placeholder="Buscar cliente, serviço…" aria-label="Buscar"></div>
+    <button class="icon-btn bell" aria-label="Notificações, 2 novas" data-action="toast" data-msg="Beatriz Rocha e Renata Dias ainda não confirmaram o horário de hoje.">${I('bell')}<span class="badge"></span></button>
+    <button class="user-btn" data-action="view" data-v="login" title="Sair">
+      <span class="av">JL</span><span class="name">Juliana</span>${I('logout')}</button>
+  </header>`;
+}
+function greeting(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+function todayAppts(){return APPTS.filter(a=>a.d===0).sort((a,b)=>toMin(a.ini)-toMin(b.ini))}
+
+function homePage(){
+  const list=todayAppts();
+  const conf=list.filter(a=>a.st==='confirmado'||a.st==='concluido').length;
+  const pend=list.filter(a=>a.st==='pendente').length;
+  const fat=list.reduce((s,a)=>s+priceOf(a),0);
+  const nowMin=new Date().getHours()*60+new Date().getMinutes();
+  const upcoming=list.filter(a=>toMin(a.ini)+durOf(a)>nowMin);
+  const show=(upcoming.length?upcoming:list).slice(0,5);
+  const byCat={}; list.forEach(a=>{const c=svcOf(a.svc).cat;byCat[c]=(byCat[c]||0)+durOf(a)});
+  const totMin=Object.values(byCat).reduce((s,v)=>s+v,0)||1;
+  const tasks=[['Dados do estúdio',1,'configuracoes'],['Adicionar uma profissional',1,'profissionais'],['Cadastrar um serviço',1,'servicos-lista'],['Definir horário de funcionamento',1,'configuracoes'],['Conectar seu WhatsApp',0,'configuracoes'],['Divulgar seu link na bio do Instagram',0,'configuracoes']];
+  const done=tasks.filter(t=>t[1]).length, pct=Math.round(done/tasks.length*100);
+  return `<div class="page-head"><div><h1>${greeting()}, <em>Juliana</em></h1><p class="num">${cap(TODAY.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))} · ${list.length} atendimentos na agenda</p></div>
+      <button class="btn btn-primary" data-action="new-appt">${I('plus')} Novo agendamento</button></div>
+    <section class="kpis" aria-label="Resumo de hoje">
+      <div class="card kpi hero"><span class="k">${I('money')} Previsto hoje</span><span class="v num">${brl(fat)}</span><span class="d"><b>+12%</b> sobre a última segunda</span></div>
+      <div class="card kpi"><span class="k">${I('calCheck')} Atendimentos</span><span class="v num">${list.length}</span><span class="d">${conf} confirmados</span></div>
+      <div class="card kpi"><span class="k">${I('clock')} Aguardando confirmação</span><span class="v num">${pend}</span><span class="d">Lembrete enviado às 8h</span></div>
+      <div class="card kpi"><span class="k">${I('userPlus')} Clientes novas</span><span class="v num">2</span><span class="d">nesta semana</span></div>
+    </section>
+    <div class="dash-grid">
+      <div style="display:grid;gap:22px;min-width:0">
+        <section class="card">
+          <div class="card-head"><span class="chip-ico">${I('clock')}</span><h2>Próximos atendimentos</h2><button class="btn btn-ghost btn-sm right" data-action="page" data-p="agenda">Abrir agenda</button></div>
+          ${show.length?`<ul class="next-list">${show.map(a=>{const s=svcOf(a.svc),pr=PROS.find(p=>p.id===a.pro),st=STATUS[a.st];return `<li class="next-item"><span class="time num">${a.ini}<small>${durOf(a)} min</small></span>
+            <span class="who"><b>${esc(a.cli)}</b><span><i class="dot" style="background:${CATS[s.cat].color}"></i>${s.nome} · ${pr.nome.split(' ')[0]}</span></span><span class="pill ${st[0]}">${st[1]}</span></li>`}).join('')}</ul>`
+          :`<div class="empty">${I('calendar')}<span>Nenhum atendimento futuro hoje.</span></div>`}
+        </section>
+        <section class="card">
+          <div class="card-head"><span class="chip-ico">${I('zap')}</span><h2>Acesso rápido</h2></div>
+          <div class="quick">
+            <button data-action="new-appt"><span class="qi">${I('plus')}</span>Novo agendamento${I('chevRight','go')}</button>
+            <button data-action="page" data-p="agenda"><span class="qi">${I('calendar')}</span>Agenda${I('chevRight','go')}</button>
+            <button data-action="page" data-p="todos"><span class="qi">${I('list')}</span>Todos os agendamentos${I('chevRight','go')}</button>
+          </div>
+        </section>
+      </div>
+      <div style="display:grid;gap:22px;min-width:0">
+        <section class="card">
+          <div class="card-head"><span class="chip-ico">${I('rocket')}</span><h2>Configure sua conta</h2><span class="pct right num">${pct}%</span></div>
+          <div class="progress"><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Configuração da conta"><i style="width:${pct}%"></i></div></div>
+          <ul class="checklist">${tasks.map(t=>`<li class="${t[1]?'done':''}"><button data-action="page" data-p="${t[2]}"><span class="cbox">${t[1]?I('check'):''}</span><span class="txt">${t[0]}</span>${t[1]?'':I('chevRight','go')}</button></li>`).join('')}</ul>
+        </section>
+        <section class="card">
+          <div class="card-head"><span class="chip-ico">${I('sparkles')}</span><h2>Seu dia por categoria</h2></div>
+          <div class="day-ribbon">
+            <div class="ribbon" role="img" aria-label="Tempo de agenda por categoria">${Object.entries(byCat).map(([c,v])=>`<i style="width:${v/totMin*100}%;background:${CATS[c].color}"></i>`).join('')}</div>
+            <div class="legend">${Object.entries(byCat).map(([c,v])=>`<span><i class="dot" style="background:${CATS[c].color}"></i>${c} · ${Math.round(v/60*10)/10}h</span>`).join('')}</div>
+          </div>
+        </section>
+      </div>
+    </div>`;
+}
+
+const H0=8,H1=20,HOUR=64;
+function agendaPage(){
+  const base=new Date(TODAY.getFullYear(),TODAY.getMonth()+S.monthOff,1);
+  const last=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  const selDate=dayDate(S.selDay);
+  const wd=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const days=[];
+  for(let i=1;i<=last;i++){
+    const d=new Date(base.getFullYear(),base.getMonth(),i), off=diffDays(d);
+    const has=APPTS.some(a=>a.d===off);
+    days.push(`<button class="day ${off===0?'today':''} ${off===S.selDay?'sel':''}" data-action="sel-day" data-off="${off}" aria-pressed="${off===S.selDay}" aria-label="${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}"><small>${wd[d.getDay()]}</small><b class="num">${i}</b><i class="has ${has?'':'none'}"></i></button>`);
+  }
+  const hours=[];for(let h=H0;h<=H1;h++)hours.push(`<span class="num" style="top:${(h-H0)*HOUR}px">${String(h).padStart(2,'0')}:00</span>`);
+  const nowM=new Date().getHours()*60+new Date().getMinutes();
+  const showNow=S.selDay===0 && nowM>=H0*60 && nowM<=H1*60;
+  const cols=PROS.map(p=>{
+    const items=APPTS.filter(a=>a.d===S.selDay&&a.pro===p.id).map(a=>{const s=svcOf(a.svc),st=STATUS[a.st],top=(toMin(a.ini)-H0*60)/60*HOUR,h=durOf(a)/60*HOUR-3;
+      return `<button class="appt ${CATS[s.cat].c}" style="top:${top+1}px;height:${h}px" data-action="appt" data-id="${a.id}" aria-label="${a.ini}, ${esc(a.cli)}, ${s.nome}, ${st[1]}">
+        <span class="meta num">${a.ini} – ${toHM(toMin(a.ini)+durOf(a))}<span class="st">${st[1]}</span></span><b>${esc(a.cli)}</b>${h>48?`<span class="svc">${s.nome}${a.adds.length?' + '+a.adds.map(x=>ADDS.find(y=>y.id===x).nome).join(', '):''}</span>`:''}</button>`}).join('');
+    const blocks=BLOCKS.filter(b=>b.d===S.selDay&&b.pro===p.id).map(b=>{const top=(toMin(b.ini)-H0*60)/60*HOUR,h=(toMin(b.fim)-toMin(b.ini))/60*HOUR-3;return `<div class="block" style="top:${top+1}px;height:${h}px">${I('ban')}${b.motivo}</div>`}).join('');
+    return `<div class="col" style="height:${(H1-H0)*HOUR}px">${blocks}${items}${showNow?`<div class="now" style="top:${(nowM-H0*60)/60*HOUR}px" aria-hidden="true"></div>`:''}</div>`;
+  }).join('');
+  const heads=PROS.map(p=>{const n=APPTS.filter(a=>a.d===S.selDay&&a.pro===p.id).length;return `<div class="cal-head"><span class="av" style="background:${p.cor}">${p.ini}</span><span>${p.nome}<small>${n} ${n===1?'atendimento':'atendimentos'}</small></span></div>`}).join('');
+  return `<div class="page-head"><div><h1>Agenda</h1><p class="num">${cap(selDate.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p></div>
+      <div class="seg" role="group" aria-label="Visualização"><button aria-pressed="true">Dia</button><button disabled title="Em breve">Semana</button><button disabled title="Em breve">Mês</button></div></div>
+    <section class="card" style="overflow:hidden">
+      <div class="agenda-toolbar">
+        <button class="btn btn-primary btn-sm" data-action="new-appt">${I('plus')} Novo agendamento</button>
+        <button class="btn btn-ghost btn-sm" data-action="toast" data-msg="Clique e arraste na agenda para bloquear um horário (próxima versão).">${I('ban')} Bloquear horário</button>
+        <span class="grow"></span>
+        <button class="btn btn-soft btn-sm" data-action="sel-day" data-off="0">Hoje</button>
+      </div>
+      <div class="month-row"><h3>${I('calendar')}${base.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3>
+        <span class="nav"><button class="icon-btn" data-action="month" data-d="-1" aria-label="Mês anterior">${I('chevLeft')}</button><button class="icon-btn" data-action="month" data-d="1" aria-label="Próximo mês">${I('chevRight')}</button></span></div>
+      <div class="days" id="days">${days.join('')}</div>
+      <div class="cal-scroll">
+        <div class="cal" style="--cols:${PROS.length};--hour:${HOUR}px;--half:${HOUR/2}px">
+          <div class="cal-corner"></div>${heads}
+          <div class="times-col" style="height:${(H1-H0)*HOUR}px">${hours.join('')}</div>${cols}
+        </div>
+      </div>
+    </section>`;
+}
+function allPage(){
+  const q=S.q.trim().toLowerCase();
+  const rows=APPTS.filter(a=>S.filter==='todos'||a.st===S.filter)
+    .filter(a=>!q||a.cli.toLowerCase().includes(q)||svcOf(a.svc).nome.toLowerCase().includes(q))
+    .sort((a,b)=>a.d-b.d||toMin(a.ini)-toMin(b.ini));
+  const f=[['todos','Todos'],['confirmado','Confirmados'],['pendente','Pendentes'],['concluido','Concluídos']];
+  return `<div class="page-head"><div><h1>Agendamentos</h1><p>${APPTS.length} agendamentos entre ontem e os próximos dias</p></div>
+      <button class="btn btn-primary" data-action="new-appt">${I('plus')} Novo agendamento</button></div>
+    <section class="card" style="overflow:hidden">
+      <div class="filters">${f.map(x=>`<button class="chipf" data-action="filter" data-f="${x[0]}" aria-pressed="${S.filter===x[0]}">${x[1]}</button>`).join('')}
+        <div class="input-wrap">${I('search')}<input class="input" id="q-all" type="search" placeholder="Buscar cliente ou serviço" value="${esc(S.q)}" aria-label="Buscar agendamentos"></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Data</th><th>Cliente</th><th>Serviço</th><th>Profissional</th><th class="t-right">Valor</th><th>Status</th></tr></thead>
+        <tbody>${rows.length?rows.map(a=>{const s=svcOf(a.svc),pr=PROS.find(p=>p.id===a.pro),st=STATUS[a.st],d=dayDate(a.d);
+          return `<tr><td class="num"><b>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</b> · ${a.ini}</td>
+          <td><span class="who"><b>${esc(a.cli)}</b><span class="num">${a.tel}</span></span></td>
+          <td><span class="svc-cell"><i class="dot" style="background:${CATS[s.cat].color}"></i>${s.nome}</span></td>
+          <td>${pr.nome}</td><td class="t-right num"><b>${brl(priceOf(a))}</b></td><td><span class="pill ${st[0]}">${st[1]}</span></td></tr>`}).join('')
+          :`<tr><td colspan="6"><div class="empty">${I('search')}<span>Nenhum agendamento encontrado.</span></div></td></tr>`}</tbody>
+      </table></div>
+    </section>`;
+}
+function soonPage(id){
+  const t=TITLES[id]||['Em breve','sparkles',''];
+  return `<div class="page-head"><div><h1>${t[0]}</h1></div></div>
+    <section class="card soon"><span class="bubble">${I(t[1])}</span><h2>${t[0]}</h2><p>${t[2]}</p><p>Esta tela entra na próxima etapa do protótipo.</p>
+    <button class="btn btn-soft" data-action="page" data-p="inicio">Voltar para o início</button></section>`;
+}
+function appView(){
+  const p=S.page;
+  const body = p==='inicio'?homePage():p==='agenda'?agendaPage():p==='todos'?allPage():soonPage(p);
+  return `<div class="app">${sidebar()}<div class="main">${topbar()}<main class="content" id="content">${body}</main></div></div>
+    ${S.side?'<div class="scrim show" data-action="toggle-side" style="z-index:44"></div>':''}`;
+}
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ================= Gaveta de novo agendamento ================= */
+function freeSlots(pro, day, dur){
+  const busy=APPTS.filter(a=>a.d===day&&a.pro===pro).map(a=>[toMin(a.ini),toMin(a.ini)+durOf(a)])
+    .concat(BLOCKS.filter(b=>b.d===day&&b.pro===pro).map(b=>[toMin(b.ini),toMin(b.fim)]));
+  const out=[];const nowM=new Date().getHours()*60+new Date().getMinutes();
+  for(let m=H0*60;m+dur<=19*60;m+=30){
+    if(day===0&&m<nowM)continue;
+    if(busy.some(([s,e])=>m<e&&m+dur>s))continue;
+    out.push(toHM(m));
+  }
+  return out;
+}
+function drawerHTML(){
+  const D=S.draft, s=svcOf(D.svc);
+  const dur=s.dur+D.adds.reduce((t,id)=>t+ADDS.find(x=>x.id===id).dur,0);
+  const total=s.preco+D.adds.reduce((t,id)=>t+ADDS.find(x=>x.id===id).preco,0);
+  const slots=freeSlots(D.pro,D.day,dur);
+  if(D.time&&!slots.includes(D.time))D.time=null;
+  const dayOpts=[0,1,2,3,4,5,6].map(o=>{const d=dayDate(o);return `<option value="${o}" ${o===D.day?'selected':''}>${o===0?'Hoje':o===1?'Amanhã':cap(d.toLocaleDateString('pt-BR',{weekday:'long'}))}, ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</option>`}).join('');
+  return `<div class="drawer-head"><span class="chip-ico" style="width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--blush);color:var(--primary-ink)">${I('calCheck')}</span><h2 id="drawer-title">Novo agendamento</h2>
+    <button class="icon-btn" data-action="close-drawer" aria-label="Fechar">${I('x')}</button></div>
+  <form class="drawer-body" id="appt-form" novalidate>
+    <div class="drawer-sec"><span class="chip-ico">${I('sparkles')}</span>Atendimento</div>
+    <div class="field"><label for="d-svc">Serviço <span class="req">*</span></label>
+      <select class="input" id="d-svc" data-bind="svc">${Object.keys(CATS).map(c=>`<optgroup label="${c}">${SVCS.filter(x=>x.cat===c).map(x=>`<option value="${x.id}" ${x.id===D.svc?'selected':''}>${x.nome} · ${x.dur} min · ${brl(x.preco)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div class="field"><span class="label">Adicionais</span><div class="addons">${ADDS.map(a=>`<label class="addon"><input type="checkbox" data-bind="add" value="${a.id}" ${D.adds.includes(a.id)?'checked':''}>${a.nome}<span class="price num">+${brl(a.preco)} · ${a.dur} min</span></label>`).join('')}</div></div>
+    <div class="grid-2">
+      <div class="field"><label for="d-pro">Profissional</label><select class="input" id="d-pro" data-bind="pro">${PROS.map(p=>`<option value="${p.id}" ${p.id===D.pro?'selected':''}>${p.nome}</option>`).join('')}</select></div>
+      <div class="field"><label for="d-day">Data</label><select class="input" id="d-day" data-bind="day">${dayOpts}</select></div>
+    </div>
+    <div class="field"><span class="label">Horário <span class="req">*</span> <span class="hint">· ${dur} min de duração</span></span>
+      ${slots.length?`<div class="slots" role="group" aria-label="Horários livres">${slots.map(t=>`<button type="button" class="slot num" data-action="slot" data-t="${t}" aria-pressed="${D.time===t}">${t}</button>`).join('')}</div>`:`<div class="hint">Sem horários livres nesse dia para essa profissional.</div>`}
+      <span class="err" id="d-err-time" hidden>Escolha um horário.</span></div>
+    <div class="drawer-sec"><span class="chip-ico">${I('user')}</span>Cliente</div>
+    <div class="field"><label for="d-cli">Nome <span class="req">*</span></label><input class="input" id="d-cli" data-bind="cli" value="${esc(D.cli)}" placeholder="Nome da cliente" autocomplete="off"><span class="err" id="d-err-cli" hidden>Informe o nome da cliente.</span></div>
+    <div class="field"><label for="d-tel">WhatsApp</label><input class="input" id="d-tel" data-bind="tel" value="${esc(D.tel)}" type="tel" inputmode="tel" placeholder="(11) 90000-0000"><span class="hint">A confirmação e o lembrete vão para este número.</span></div>
+    <div class="field"><label for="d-obs">Observações</label><textarea class="input" id="d-obs" data-bind="obs" placeholder="Alergias, preferências, área a tratar…">${esc(D.obs)}</textarea></div>
+    <div class="total"><span>Total do atendimento</span><b class="num">${brl(total)}</b></div>
+  </form>
+  <div class="drawer-foot"><button class="btn btn-ghost" data-action="close-drawer">Cancelar</button><button class="btn btn-primary" data-action="save-appt">${I('check')} Agendar</button></div>`;
+}
+function openDrawer(){
+  S.draft={svc:'limpeza',adds:[],pro:'juliana',day:S.page==='agenda'?Math.max(0,Math.min(6,S.selDay)):0,time:null,cli:'',tel:'',obs:''};
+  S.side=false; if(S.view==='app')render();
+  const dr=document.getElementById('drawer');
+  dr.innerHTML=drawerHTML(); dr.setAttribute('aria-hidden','false');
+  dr.classList.add('show'); document.getElementById('scrim').classList.add('show');
+  setTimeout(()=>document.getElementById('d-svc')?.focus(),300);
+}
+function refreshDrawer(focusId){
+  const dr=document.getElementById('drawer'), sc=dr.querySelector('.drawer-body')?.scrollTop||0;
+  dr.innerHTML=drawerHTML();
+  dr.querySelector('.drawer-body').scrollTop=sc;
+  if(focusId)document.getElementById(focusId)?.focus();
+}
+function closeDrawer(){
+  const dr=document.getElementById('drawer');
+  dr.classList.remove('show'); dr.setAttribute('aria-hidden','true');
+  document.getElementById('scrim').classList.remove('show');
+}
+
+/* ================= Render e eventos ================= */
+const root=document.getElementById('root');
+function render(){
+  root.innerHTML = S.view==='login'?loginView():S.view==='cadastro'?signupView():S.view==='onboarding'?onboardingView():appView();
+  try{ const tok = S.view==='app'?(['inicio','agenda','todos'].includes(S.page)?S.page:'inicio'):S.view; history.replaceState(null,'','#'+tok);}catch(e){}
+  if(S.view==='app'&&S.page==='agenda'){const sel=document.querySelector('.day.sel');sel&&sel.scrollIntoView({inline:'center',block:'nearest'});
+    const cs=document.querySelector('.cal-scroll'); }
+}
+let tt;
+function toast(msg){const t=document.getElementById('toast');t.innerHTML=I('sparkles')+'<span>'+esc(msg)+'</span>';t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]'); if(!el)return;
+  const a=el.dataset.action;
+  if(a==='toggle-pw'){S.pw=!S.pw;const ids=['l-pw','s-pw'];ids.forEach(id=>{const i=document.getElementById(id);if(i){i.type=S.pw?'text':'password'}});el.innerHTML=I(S.pw?'eyeOff':'eye');el.setAttribute('aria-label',S.pw?'Ocultar senha':'Mostrar senha');return}
+  if(a==='view'){S.view=el.dataset.v;S.pw=false;render();window.scrollTo(0,0);return}
+  if(a==='go-app'){S.view='app';S.page='inicio';render();window.scrollTo(0,0);toast('Bem-vinda ao GlowApp, Juliana!');return}
+  if(a==='step'){e.preventDefault();const n=+el.dataset.n;if(n===3){const v=document.getElementById('o-nome').value.trim();if(!v){document.getElementById('o-nome').focus();return}S.studio=v}S.step=n;render();return}
+  if(a==='day-toggle'){el.closest('.hour-row').classList.toggle('off',!el.checked);return}
+  if(a==='copy'){const txt=document.getElementById(el.dataset.target).textContent;
+    const ok=()=>{el.innerHTML=I('check')+' Copiado';setTimeout(()=>el.innerHTML=I('copy')+' Copiar',2000)};
+    try{navigator.clipboard.writeText(txt).then(ok,()=>selectText(el.dataset.target))}catch(_){selectText(el.dataset.target)}return}
+  if(a==='page'){S.page=el.dataset.p;S.side=false;
+    if(['todos','novo'].includes(S.page))S.open.agendamentos=true;
+    if(['servicos-lista','categorias','adicionais'].includes(S.page))S.open.servicos=true;
+    if(['rel-operacional','rel-financeiro'].includes(S.page))S.open.relatorios=true;
+    render();document.getElementById('content')?.scrollIntoView({block:'start'});window.scrollTo(0,0);return}
+  if(a==='toggle-group'){const g=el.dataset.g;S.open[g]=!S.open[g];render();document.querySelector(`[data-g="${g}"]`)?.focus();return}
+  if(a==='toggle-side'){S.side=!S.side;render();return}
+  if(a==='new-appt'){openDrawer();return}
+  if(a==='close-drawer'){closeDrawer();return}
+  if(a==='slot'){S.draft.time=el.dataset.t;refreshDrawer();return}
+  if(a==='save-appt'){saveAppt();return}
+  if(a==='sel-day'){S.selDay=+el.dataset.off;const d=dayDate(S.selDay);S.monthOff=(d.getFullYear()-TODAY.getFullYear())*12+d.getMonth()-TODAY.getMonth();render();return}
+  if(a==='month'){S.monthOff+=+el.dataset.d;const b=new Date(TODAY.getFullYear(),TODAY.getMonth()+S.monthOff,1);S.selDay=S.monthOff===0?0:diffDays(b);render();return}
+  if(a==='filter'){S.filter=el.dataset.f;render();return}
+  if(a==='appt'){const ap=APPTS.find(x=>x.id==el.dataset.id);toast(`${ap.cli} · ${svcOf(ap.svc).nome} · ${brl(priceOf(ap))}`);return}
+  if(a==='toast'){toast(el.dataset.msg);return}
+});
+function selectText(id){const r=document.createRange();r.selectNodeContents(document.getElementById(id));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Link selecionado. Use Ctrl+C para copiar.')}
+function saveAppt(){
+  const D=S.draft; let ok=true;
+  const eT=document.getElementById('d-err-time'), eC=document.getElementById('d-err-cli');
+  if(!D.time){eT.hidden=false;ok=false}else eT.hidden=true;
+  if(!D.cli.trim()){eC.hidden=false;ok=false;document.getElementById('d-cli').focus()}else eC.hidden=true;
+  if(!ok)return;
+  APPTS.push({id:++seq,d:D.day,pro:D.pro,ini:D.time,svc:D.svc,adds:[...D.adds],cli:D.cli.trim(),tel:D.tel||'—',st:'pendente'});
+  closeDrawer();
+  if(S.page!=='todos'){S.page='agenda'}S.selDay=D.day;S.monthOff=(dayDate(D.day).getMonth()-TODAY.getMonth())+(dayDate(D.day).getFullYear()-TODAY.getFullYear())*12;
+  render();toast(`Agendado: ${D.cli.trim()} às ${D.time}. Confirmação enviada por WhatsApp.`);
+}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q-all'){S.q=t.value;const pos=t.selectionStart;render();const n=document.getElementById('q-all');n.focus();n.setSelectionRange(pos,pos);return}
+  if(t.id==='o-nome'){S.studio=t.value;return}
+  const b=t.dataset&&t.dataset.bind; if(!b||!S.draft)return;
+  if(b==='cli'||b==='tel'||b==='obs'){S.draft[b]=t.value;return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='o-logo'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{S.logo=r.result;render()};r.readAsDataURL(t.files[0]);return}
+  const b=t.dataset&&t.dataset.bind; if(!b||!S.draft)return;
+  if(b==='svc')S.draft.svc=t.value;
+  else if(b==='pro')S.draft.pro=t.value;
+  else if(b==='day')S.draft.day=+t.value;
+  else if(b==='add'){S.draft.adds=t.checked?[...S.draft.adds,t.value]:S.draft.adds.filter(x=>x!==t.value)}
+  else return;
+  refreshDrawer(t.id||null);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='login-form'){S.view='app';S.page='inicio';render();toast('Bem-vinda de volta, Juliana!');}
+  if(e.target.id==='signup-form'){
+    const nome=document.getElementById('s-nome'),em=document.getElementById('s-email'),pw=document.getElementById('s-pw'),err=document.getElementById('s-err');
+    if(!nome.value.trim()){nome.focus();return}
+    if(!/^\S+@\S+\.\S+$/.test(em.value)){em.focus();return}
+    if(pw.value.length<8){err.textContent='A senha precisa ter pelo menos 8 caracteres.';err.hidden=false;pw.focus();return}
+    S.view='onboarding';S.step=2;render();window.scrollTo(0,0);
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('drawer').classList.contains('show'))closeDrawer();else if(S.side){S.side=false;render()}}});
+
+/* Rota inicial pelo #hash: login, cadastro, onboarding, inicio, agenda, todos */
+const h=(location.hash||'').slice(1);
+if(['login','cadastro','onboarding'].includes(h))S.view=h;
+else if(['inicio','agenda','todos'].includes(h)){S.view='app';S.page=h}
+render();
+})();
+</script>
